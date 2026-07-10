@@ -34,7 +34,9 @@ if (BUILDTARGET STREQUAL "congestion_unaware")
 
 elseif (BUILDTARGET STREQUAL "congestion_aware")
     # compile test target
-    add_executable(TestAnalyticalCongestionAware ${CMAKE_CURRENT_SOURCE_DIR}/test_congestion_aware.cpp)
+    add_executable(TestAnalyticalCongestionAware
+        ${CMAKE_CURRENT_SOURCE_DIR}/test_congestion_aware.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/test_heteroswitch.cpp)
     target_link_libraries(TestAnalyticalCongestionAware PRIVATE Analytical_Congestion_Aware)
 
     # link with gtest

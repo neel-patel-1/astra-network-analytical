@@ -14,6 +14,7 @@ NetworkParser::NetworkParser(const std::string& path) noexcept : dims_count(-1) 
     npus_count_per_dim = {};
     bandwidth_per_dim = {};
     latency_per_dim = {};
+    bandwidth_per_device = {};
     topology_per_dim = {};
 
     try {
@@ -63,6 +64,11 @@ std::vector<TopologyBuildingBlock> NetworkParser::get_topologies_per_dim() const
     return topology_per_dim;
 }
 
+std::vector<Bandwidth> NetworkParser::get_bandwidths_per_device() const noexcept {
+    // may be empty (key not provided) -> stock scalar-bandwidth path is used
+    return bandwidth_per_device;
+}
+
 void NetworkParser::parse_network_config_yml(const YAML::Node& network_config) noexcept {
     // parse topology_per_dim
     const auto topology_names = parse_vector<std::string>(network_config["topology"]);
@@ -78,6 +84,12 @@ void NetworkParser::parse_network_config_yml(const YAML::Node& network_config) n
     npus_count_per_dim = parse_vector<int>(network_config["npus_count"]);
     bandwidth_per_dim = parse_vector<Bandwidth>(network_config["bandwidth"]);
     latency_per_dim = parse_vector<Latency>(network_config["latency"]);
+
+    // parse the optional per-device bandwidth vector (mirrors "bandwidth");
+    // left empty when the key is absent so the stock path is untouched
+    if (network_config["bandwidth_per_device"]) {
+        bandwidth_per_device = parse_vector<Bandwidth>(network_config["bandwidth_per_device"]);
+    }
 
     // check the validity of the parsed network config
     check_validity();
@@ -137,6 +149,15 @@ void NetworkParser::check_validity() const noexcept {
         if (bandwidth <= 0) {
             std::cerr << "[Error] (network/analytical) " << "bandwidth (" << bandwidth << ") should be larger than 0"
                       << std::endl;
+            std::exit(-1);
+        }
+    }
+
+    // per-device bandwidths (when provided) should be all positive
+    for (const auto& bandwidth : bandwidth_per_device) {
+        if (bandwidth <= 0) {
+            std::cerr << "[Error] (network/analytical) " << "bandwidth_per_device (" << bandwidth
+                      << ") should be larger than 0" << std::endl;
             std::exit(-1);
         }
     }

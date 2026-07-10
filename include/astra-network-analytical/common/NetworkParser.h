@@ -60,6 +60,18 @@ class NetworkParser {
      */
     [[nodiscard]] std::vector<TopologyBuildingBlock> get_topologies_per_dim() const noexcept;
 
+    /**
+     * Read the optional "bandwidth_per_device" value.
+     *
+     * When present, it carries one link bandwidth per device (device i's
+     * NPU<->switch link bandwidth) and selects a per-device-bandwidth switch
+     * fabric (HeteroSwitch). When absent, the returned vector is empty and the
+     * stock single-scalar-bandwidth path is used unchanged.
+     *
+     * @return per-device link bandwidth (empty if the key is not present)
+     */
+    [[nodiscard]] std::vector<Bandwidth> get_bandwidths_per_device() const noexcept;
+
   private:
     /// number of network dimensions
     int dims_count;
@@ -72,6 +84,9 @@ class NetworkParser {
 
     /// latency per each dimension
     std::vector<Latency> latency_per_dim;
+
+    /// optional per-device link bandwidth (empty when not provided)
+    std::vector<Bandwidth> bandwidth_per_device;
 
     /// topology building block per each dimension
     std::vector<TopologyBuildingBlock> topology_per_dim;

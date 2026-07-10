@@ -1,0 +1,19 @@
+# Network Configuration
+
+# Switch fabric with per-device link bandwidth (HeteroSwitch).
+# Every device is given the SAME link bandwidth (50 GB/s), so this
+# configuration must be behaviourally identical to the stock Switch.yml.
+topology: [ Switch ]  # Ring, Switch, FullyConnected
+
+# Switch with 16 NPUs
+npus_count: [ 16 ]  # number of NPUs
+
+# Bandwidth per each dimension (heuristic scalar; unused for actual timing)
+bandwidth: [ 50.0 ]  # GB/s
+
+# Latency per each dimension
+latency: [ 500.0 ]  # ns
+
+# Per-device link bandwidth (selects HeteroSwitch). All-equal -> stock Switch.
+bandwidth_per_device: [ 50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0,
+                        50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0, 50.0 ]  # GB/s

@@ -1,0 +1,20 @@
+# Network Configuration
+
+# Switch fabric with per-device link bandwidth (HeteroSwitch).
+# Incast: device 0 is a slow receiver (10 GB/s ingress); devices 1..3 are
+# fast senders (100 GB/s). All chunks destined to device 0 serialize on the
+# single switch->0 ingress link.
+topology: [ Switch ]  # Ring, Switch, FullyConnected
+
+# Switch with 4 NPUs
+npus_count: [ 4 ]  # number of NPUs
+
+# Bandwidth per each dimension (heuristic scalar; unused for actual timing)
+bandwidth: [ 10.0 ]  # GB/s
+
+# Latency per each dimension
+latency: [ 500.0 ]  # ns
+
+# Per-device link bandwidth (selects HeteroSwitch).
+# device 0 = slow receiver, devices 1-3 = fast senders.
+bandwidth_per_device: [ 10.0, 100.0, 100.0, 100.0 ]  # GB/s

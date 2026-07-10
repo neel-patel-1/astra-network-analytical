@@ -5,6 +5,7 @@ LICENSE file in the root directory of this source tree.
 
 #include "congestion_aware/Helper.h"
 #include "congestion_aware/FullyConnected.h"
+#include "congestion_aware/HeteroSwitch.h"
 #include "congestion_aware/Ring.h"
 #include "congestion_aware/Switch.h"
 #include <cstdlib>
@@ -33,6 +34,21 @@ std::shared_ptr<Topology> NetworkAnalyticalCongestionAware::construct_topology(
     const auto npus_count = npus_counts_per_dim[0];
     const auto bandwidth = bandwidths_per_dim[0];
     const auto latency = latencies_per_dim[0];
+
+    // per-device-bandwidth fabric: when the optional "bandwidth_per_device"
+    // vector is present, build a HeteroSwitch (each NPU gets its own link
+    // bandwidth). When absent, the vector is empty and behaviour below is
+    // byte-identical to the stock scalar-bandwidth path.
+    const auto bandwidths_per_device = network_parser.get_bandwidths_per_device();
+    if (!bandwidths_per_device.empty()) {
+        if (static_cast<int>(bandwidths_per_device.size()) != npus_count) {
+            std::cerr << "[Error] (network/analytical/congestion_aware) "
+                      << "bandwidth_per_device length (" << bandwidths_per_device.size()
+                      << ") must match npus_count (" << npus_count << ")" << std::endl;
+            std::exit(-1);
+        }
+        return std::make_shared<HeteroSwitch>(npus_count, bandwidths_per_device, latency);
+    }
 
     switch (topology_type) {
     case TopologyBuildingBlock::Ring:
